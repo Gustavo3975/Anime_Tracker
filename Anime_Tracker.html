@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏆 Anime Tracker - Conquistas</title>
+    <style>
+        /* ===== RESET E BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+            background: #0d0d0d;
+            position: relative;
+            transition: background-image 0.8s ease;
+        }
+
+        /* FUNDO DINÂMICO */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 13, 13, 0.75);
+            z-index: 0;
+            pointer-events: none;
+            transition: background 0.8s ease;
+        }
+
+        /* OVERLAY DA IMAGEM DE FUNDO */
+        #dynamic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.8s ease;
+            filter: blur(6px) brightness(0.5);
+        }
+
+        #dynamic-bg.fade {
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        /* ===== SISTEMA DE CONQUISTAS ===== */
+        .achievements-bar {
+            background: rgba(26, 26, 46, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .achievement-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .achievement-item {
+            text-align: center;
+        }
+
+        .achievement-item .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .achievement-item .value.points {
+            color: #ffd700;
+        }
+        .achievement-item .value.level {
+            color: #64b5f6;
+        }
+        .achievement-item .value.badge-count {
+            color: #e040fb;
+        }
+
+        .achievement-item .label {
+            font-size: 0.75rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .level-progress {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .level-progress .level-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #ccc;
+            margin-bottom: 4px;
+        }
+
+        .level-progress .level-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .level-progress .level-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            transition: width 0.8s ease;
+            width: 0%;
+        }
+
+        /* BADGES DESBLOQUEADOS */
+        .badges-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #2a2a2a;
+            color: #555;
+            border: 1px solid #333;
+            transition: all 0.3s;
+            opacity: 0.3;
+        }
+
+        .badge.unlocked {
+            background: linear-gradient(135deg, #ffd700, #f5576c);
+            color: #fff;
+            border-color: #ffd700;
+            opacity: 1;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .badge.unlocked:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* ===== ESTATÍSTICAS COM CORES ===== */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: rgba(30, 30, 30, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            text-align: center;
+            min-width: 120px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-card .number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            display: block;
+            transition: color 0.3s;
+        }
+
+        .stat-card .number.total {
+            color: #64b5f6;
+        }
+        .stat-card .number.completed {
+            color: #4caf50;
+        }
+        .stat-card .number.watching {
+            color: #ffc107;
+        }
+        .stat-card .number.planning {
+            color: #f5576c;
+        }
+
+        .stat-card .label {
+            font-size: 0.85rem;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== FILTROS ===== */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .filters button {
+            background: rgba(30, 30, 30, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 10px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filters button:hover {
+            background: #2a2a2a;
+            border-color: #f5576c;
+        }
+
+        .filters button.active {
+            background: #f5576c;
+            border-color: #f5576c;
+            color: #fff;
+        }
+
+        /* ===== BOTÃO ADICIONAR ===== */
+        .add-btn-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(245, 87, 108, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 30px rgba(245, 87, 108, 0.5);
+        }
+
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== GRADE DE ANIMES ===== */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* ===== CARD DO ANIME ===== */
+        .anime-card {
+            background: rgba(26, 26, 26, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-5px);
+            border-color: #f5576c;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.15);
+        }
+
+        .anime-card.completed-card {
+            border-color: #4caf50;
+        }
+
+        .anime-card.completed-card:hover {
+            border-color: #4caf50;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.2);
+        }
+
+        /* CAPA */
+        .anime-cover {
+            width: 100%;
+            height: 200px;
+            background: #252525;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .anime-cover:hover {
+            opacity: 0.9;
+        }
+
+        .anime-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .anime-cover .fallback-icon {
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+
+        .anime-cover .cover-edit-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #aaa;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .anime-cover:hover .cover-edit-hint {
+            opacity: 1;
+        }
+
+        /* BADGE DE STATUS */
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-badge.completed {
+            color: #4caf50;
+            border-color: #4caf50;
+        }
+        .status-badge.watching {
+            color: #ffc107;
+            border-color: #ffc107;
+        }
+        .status-badge.paused {
+            color: #ff9800;
+            border-color: #ff9800;
+        }
+        .status-badge.planning {
+            color: #64b5f6;
+            border-color: #64b5f6;
+        }
+        .status-badge.airing {
+            color: #e040fb;
+            border-color: #e040fb;
+        }
+
+        /* BOTÃO DE EDIÇÃO */
+        .edit-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .anime-card:hover .edit-btn {
+            opacity: 1;
+        }
+
+        .edit-btn:hover {
+            background: #f5576c;
+            border-color: #f5576c;
+            transform: scale(1.1);
+        }
+
+        /* ÍCONE DE CONQUISTA NO CARD */
+        .trophy-icon {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .anime-card.completed-card .trophy-icon {
+            opacity: 1;
+        }
+
+        /* NOTA DO ANIME */
+        .anime-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.9rem;
+            color: #ffd700;
+            margin-bottom: 6px;
+        }
+
+        .anime-rating .stars {
+            color: #ffd700;
+            letter-spacing: 2px;
+        }
+
+        .anime-rating .score {
+            font-weight: 700;
+            color: #fff;
+            margin-left: 4px;
+        }
+
+        /* CONTEÚDO DO CARD */
+        .anime-info {
+            padding: 16px 18px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .anime-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.3;
+            color: #fff;
+        }
+
+        .anime-title .ep-count {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #bbb;
+            margin-left: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 10px;
+            border-radius: 12px;
+        }
+
+        .anime-sub {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        /* BARRA DE PROGRESSO */
+        .progress-container {
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .anime-card.completed-card .progress-bar-fill {
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+        }
+
+        /* PRÓXIMOS LANÇAMENTOS */
+        .release-info {
+            font-size: 0.8rem;
+            color: #64b5f6;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: rgba(100, 181, 246, 0.08);
+            border-radius: 8px;
+            border-left: 3px solid #64b5f6;
+        }
+
+        /* ===== MODAL DE EDIÇÃO ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 5px;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #252525;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .modal textarea {
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .modal .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .modal .btn-group button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+        }
+
+        .btn-save:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-cancel {
+            background: #2a2a2a;
+            color: #aaa;
+        }
+
+        .btn-cancel:hover {
+            background: #3a3a3a;
+            color: #fff;
+        }
+
+        .btn-delete {
+            background: #d32f2f;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background: #b71c1c;
+            transform: scale(1.02);
+        }
+
+        /* ===== ANIMAÇÃO DE CONQUISTA ===== */
+        @keyframes trophyPop {
+            0% {
+                transform: scale(0) rotate(-30deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.3) rotate(5deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .trophy-pop {
+            animation: trophyPop 0.6s ease forwards;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .anime-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats {
+                gap: 10px;
+            }
+            .stat-card {
+                padding: 10px 15px;
+                min-width: 80px;
+            }
+            .stat-card .number {
+                font-size: 1.5rem;
+            }
+            .modal {
+                padding: 20px;
+            }
+            .edit-btn {
+                opacity: 1;
+            }
+            .btn-add {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+            .achievement-stats {
+                gap: 15px;
+            }
+            .achievement-item .value {
+                font-size: 1.3rem;
+            }
+            .achievements-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        /* ===== ANIMAÇÃO DE ENTRADA ===== */
+        .anime-card {
+            opacity: 0;
+            animation: fadeUp 0.4s forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .anime-card:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+        .anime-card:nth-child(2) {
+            animation-delay: 0.10s;
+        }
+        .anime-card:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+        .anime-card:nth-child(4) {
+            animation-delay: 0.20s;
+        }
+        .anime-card:nth-child(5) {
+            animation-delay: 0.25s;
+        }
+        .anime-card:nth-child(6) {
+            animation-delay: 0.30s;
+        }
+        .anime-card:nth-child(7) {
+            animation-delay: 0.35s;
+        }
+        .anime-card:nth-child(8) {
+            animation-delay: 0.40s;
+        }
+        .anime-card:nth-child(9) {
+            animation-delay: 0.45s;
+        }
+        .anime-card:nth-child(10) {
+            animation-delay: 0.50s;
+        }
+        .anime-card:nth-child(11) {
+            animation-delay: 0.55s;
+        }
+        .anime-card:nth-child(12) {
+            animation-delay: 0.60s;
+        }
+        .anime-card:nth-child(13) {
+            animation-delay: 0.65s;
+        }
+        .anime-card:nth-child(14) {
+            animation-delay: 0.70s;
+        }
+        .anime-card:nth-child(15) {
+            animation-delay: 0.75s;
+        }
+        .anime-card:nth-child(16) {
+            animation-delay: 0.80s;
+        }
+        .anime-card:nth-child(17) {
+            animation-delay: 0.85s;
+        }
+
+        /* SCROLLBAR PERSONALIZADA */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f5576c;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d44a5e;
+        }
+
+        /* BOTÃO RESETAR FUNDO */
+        .btn-reset-bg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-reset-bg:hover {
+            border-color: #f5576c;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* DESTAQUE PARA BARRA DE PROGRESSO */
+        .progress-highlight {
+            animation: pulseProgress 0.5s ease;
+        }
+
+        @keyframes pulseProgress {
+            0% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ELEMENTO PARA O FUNDO DINÂMICO -->
+    <div id="dynamic-bg"></div>
+
+    <div class="container">
+        <h1>🏆 Anime Tracker</h1>
+        <p class="subtitle">Clique em um anime para mudar o fundo! Complete animes e ganhe conquistas!</p>
+
+        <!-- SISTEMA DE CONQUISTAS -->
+        <div class="achievements-bar" id="achievements-bar">
+            <div class="achievement-stats">
+                <div class="achievement-item">
+                    <span class="value points" id="total-points">0</span>
+                    <span class="label">⭐ Pontos</span>
+                </div>
+                <div class="achievement-item">
+                    <span class="value level" id="current-level">1</span>
+                    <span class="label">📈 Nível</span>
+                </div>
+                <div class="achievement-item">
+                    <span class="value badge-count" id="badge-count">0</span>
+                    <span class="label">🎖️ Conquistas</span>
+                </div>
+            </div>
+            <div class="level-progress">
+                <div class="level-info">
+                    <span>Progresso para próximo nível</span>
+                    <span id="level-progress-text">0%</span>
+                </div>
+                <div class="level-bar-bg">
+                    <div class="level-bar-fill" id="level-bar-fill" style="width:0%;"></div>
+                </div>
+            </div>
+            <div class="badges-container" id="badges-container">
+                <!-- Badges serão geradas via JS -->
+            </div>
+        </div>
+
+        <!-- ESTATÍSTICAS COM CORES -->
+        <div class="stats" id="stats-container">
+            <div class="stat-card">
+                <span class="number total" id="total-animes">0</span>
+                <span class="label">📋 Total</span>
+            </div>
+            <div class="stat-card">
+                <span class="number completed" id="completed-count">0</span>
+                <span class="label">✅ Completos</span>
+            </div>
+            <div class="stat-card">
+                <span class="number watching" id="watching-count">0</span>
+                <span class="label">▶️ Assistindo</span>
+            </div>
+            <div class="stat-card">
+                <span class="number planning" id="planning-count">0</span>
+                <span class="label">⏳ Planejados</span>
+            </div>
+        </div>
+
+        <!-- BOTÃO ADICIONAR -->
+        <div class="add-btn-container">
+            <button class="btn-add" id="btn-add-anime">
+                <span style="font-size:1.4rem;">➕</span> Adicionar Novo Anime
+            </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="filters" id="filter-container">
+            <button class="active" data-filter="all">📋 Todos</button>
+            <button data-filter="completed">✅ Completos</button>
+            <button data-filter="watching">▶️ Assistindo</button>
+            <button data-filter="paused">⏸️ Pausados</button>
+            <button data-filter="planning">⏳ Planejados</button>
+            <button data-filter="airing">📺 Lançando</button>
+        </div>
+
+        <!-- GRADE -->
+        <div class="anime-grid" id="anime-grid"></div>
+    </div>
+
+    <!-- BOTÃO RESETAR FUNDO -->
+    <button class="btn-reset-bg" id="btn-reset-bg" title="Resetar fundo para padrão">
+        🔄 Resetar Fundo
+    </button>
+
+    <!-- MODAL DE EDIÇÃO / CRIAÇÃO -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h2 id="modal-title">✏️ Editar Anime</h2>
+            <form id="edit-form">
+                <label for="edit-title">Título *</label>
+                <input type="text" id="edit-title" required placeholder="Nome do anime" />
+
+                <label for="edit-total-ep">Total de Episódios</label>
+                <input type="number" id="edit-total-ep" min="0" placeholder="Deixe em branco se não souber" />
+
+                <label for="edit-watched-ep">Episódio Atual *</label>
+                <input type="number" id="edit-watched-ep" min="0" required value="0" />
+
+                <label for="edit-status">Status</label>
+                <select id="edit-status">
+                    <option value="completed">✅ Completado</option>
+                    <option value="watching">▶️ Assistindo</option>
+                    <option value="paused">⏸️ Pausado</option>
+                    <option value="planning">⏳ Planejado</option>
+                    <option value="airing">📺 Lançando</option>
+                </select>
+
+                <label for="edit-rating">Nota (0-10)</label>
+                <input type="number" id="edit-rating" min="0" max="10" step="0.1" placeholder="Ex: 8.5" />
+
+                <label for="edit-cover">URL da Imagem de Capa</label>
+                <input type="url" id="edit-cover" placeholder="https://exemplo.com/imagem.jpg" />
+
+                <label for="edit-release">Informações de Lançamento</label>
+                <textarea id="edit-release" placeholder="Ex: 2ª temporada em 2026"></textarea>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-delete" id="btn-delete" style="display:none;">🗑️ Excluir</button>
+                    <button type="button" class="btn-cancel" id="btn-cancel">Cancelar</button>
+                    <button type="submit" class="btn-save">💾 Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  BANCO DE DADOS DOS ANIMES (SALVO NO LOCALSTORAGE)
+        // ============================================================
+        const STORAGE_KEY = 'animeTrackerData';
+        const ACHIEVEMENT_KEY = 'animeAchievements';
+        const BG_KEY = 'animeBgImage';
+
+        // Dados iniciais com NOTAS (baseadas na Crunchyroll/MyAnimeList)
+        const defaultAnimes = [{
+            id: 1,
+            title: 'Mashle',
+            totalEp: 24,
+            watchedEp: 24,
+            status: 'completed',
+            cover: 'https://ovicio.com.br/wp-content/uploads/2023/09/20230919-mashle-volume-18-capa-652x1024.jpg',
+            release: null,
+            rating: 7.8
+        }, {
+            id: 2,
+            title: 'Demon Slayer',
+            totalEp: 63,
+            watchedEp: 63,
+            status: 'completed',
+            cover: 'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg',
+            release: 'Filme de conclusão em produção (2026)',
+            rating: 8.7
+        }, {
+            id: 3,
+            title: 'Gachiakuta',
+            totalEp: null,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BZDU5ZmEzODYtMDU2OS00NTZiLTk4MWYtYWUyZWUzNGU2ODdjXkEyXkFqcGc@._V1_.jpg',
+            release: '📅 Estreia prevista para 2026',
+            rating: null
+        }, {
+            id: 4,
+            title: 'Solo Leveling',
+            totalEp: 25,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BM2M4YzdkMTEtMjUyYy00ZWY0LWI5ODQtNGRkZWQ1MzU5MWM2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+            release: '🔥 3ª temporada confirmada para 2026',
+            rating: 8.5
+        }, {
+            id: 5,
+            title: 'Tokyo Ghoul',
+            totalEp: 48,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://cdn.myanimelist.net/images/anime/5/64449l.jpg',
+            release: null,
+            rating: 7.9
+        }, {
+            id: 6,
+            title: "Hell's Paradise",
+            totalEp: 13,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BZjhmMjhkNjUtMGU2MC00N2IzLTg1YzItZDk5ODMxMDYxODc0XkEyXkFqcGc@._V1_.jpg',
+            release: '🌀 2ª temporada confirmada para 2026',
+            rating: 8.1
+        }, {
+            id: 7,
+            title: 'Shangri-La Frontier',
+            totalEp: 50,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://a.storyblok.com/f/178900/1128x1504/59be3f90a8/shangrilafrontier_baseassets_newkv_3x4_boxart_movies_1920x2560.jpg/m/filters:quality(95)format(webp)',
+            release: '⚔️ 3ª temporada em produção',
+            rating: 8.0
+        }, {
+            id: 8,
+            title: 'Haikyu!!',
+            totalEp: 85,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BYjYxMWFlYTAtYTk0YS00NTMxLWJjNTQtM2E0NjdhYTRhNzE4XkEyXkFqcGc@._V1_.jpg',
+            release: '🏐 Filmes de conclusão lançados em 2024',
+            rating: 8.9
+        }, {
+            id: 9,
+            title: 'Black Clover',
+            totalEp: 170,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BZmZkZjNhMWMtM2U0Mi00MjdlLTk3NmMtMTMwZjgwOTJmODMzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+            release: '⚡ Arco final em produção',
+            rating: 8.2
+        }, {
+            id: 10,
+            title: 'Bleach',
+            totalEp: 392,
+            watchedEp: 224,
+            status: 'watching',
+            cover: 'https://cdn.myanimelist.net/images/anime/3/40451l.jpg',
+            release: '🎌 Última temporada estreia 25/07/2026 no Disney+',
+            rating: 8.4
+        }, {
+            id: 11,
+            title: 'Attack on Titan',
+            totalEp: 94,
+            watchedEp: 8,
+            status: 'paused',
+            cover: 'https://m.media-amazon.com/images/M/MV5BZjliODY5MzQtMmViZC00MTZmLWFhMWMtMjMwM2I3OGY1MTRiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+            release: '✅ Série finalizada',
+            rating: 9.1
+        }, {
+            id: 12,
+            title: 'Black Torch',
+            totalEp: null,
+            watchedEp: 0,
+            status: 'airing',
+            cover: 'https://m.media-amazon.com/images/M/MV5BOTdiYWZmM2QtYWU3OS00NzdiLWJkZjUtM2VlYWI1N2RhYzU2XkEyXkFqcGc@._V1_.jpg',
+            release: '📡 Lança todo sábado',
+            rating: null
+        }, {
+            id: 13,
+            title: 'One Punch Man',
+            totalEp: 24,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://cdn.myanimelist.net/images/anime/12/76049l.jpg',
+            release: '👊 3ª temporada confirmada',
+            rating: 8.6
+        }, {
+            id: 14,
+            title: 'Clevatess',
+            totalEp: null,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BZGVkODQ2MDctOTVkYi00YWYwLWJlMmMtOThlOGMzNTZkYzQ4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+            release: '📅 Estreia prevista para 2026',
+            rating: null
+        }, {
+            id: 15,
+            title: 'Dan Da Dan',
+            totalEp: 12,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BYWFhOWMxNTYtZThiMi00ZmQ5LTlmODktN2QwNzUyZjMyZGQzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+            release: '🚀 2ª temporada estreia 03/07/2025 na Crunchyroll/Netflix',
+            rating: 8.3
+        }, {
+            id: 16,
+            title: 'Jujutsu no Kaisen',
+            totalEp: 47,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/M/MV5BMjBlNTExMDAtMWZjZi00MDc5LWFkMjgtZDU0ZWQ5ODk3YWY5XkEyXkFqcGc@._V1_.jpg',
+            release: '⏳ Em hiato. Retorno sem data confirmada',
+            rating: 8.8
+        }, {
+            id: 17,
+            title: 'Kagubarachi',
+            totalEp: null,
+            watchedEp: 0,
+            status: 'planning',
+            cover: 'https://m.media-amazon.com/images/I/912V2U+luQL.jpg',
+            release: '📅 Estreia: Abril de 2027',
+            rating: null
+        }];
+
+        // ============================================================
+        //  SISTEMA DE CONQUISTAS - TÍTULOS ÚNICOS POR NÍVEL
+        // ============================================================
+        const BADGES = [
+            { id: 'first_complete', name: '🌟 Iniciante Otaku', requirement: 1, icon: '🌟' },
+            { id: 'anime_master_3', name: '🎯 Colecionador de Animes', requirement: 3, icon: '🎯' },
+            { id: 'anime_master_5', name: '🏅 Maratonista de Animes', requirement: 5, icon: '🏅' },
+            { id: 'anime_master_7', name: '⚡ Otaku Raiz', requirement: 7, icon: '⚡' },
+            { id: 'anime_master_10', name: '👑 Lenda dos Animes', requirement: 10, icon: '👑' },
+            { id: 'anime_master_13', name: '🎭 Mestre das Temporadas', requirement: 13, icon: '🎭' },
+            { id: 'anime_master_15', name: '💎 Deus dos Animes', requirement: 15, icon: '💎' },
+            { id: 'anime_master_18', name: '🔱 Imperador Otaku', requirement: 18, icon: '🔱' },
+            { id: 'anime_master_20', name: '🌟 Lenda Viva dos Animes', requirement: 20, icon: '🌟' },
+            { id: 'anime_master_25', name: '👾 Rei dos Animes', requirement: 25, icon: '👾' },
+            { id: 'anime_master_30', name: '💫 Mestre Supremo', requirement: 30, icon: '💫' },
+        ];
+
+        const POINTS_PER_COMPLETE = 100;
+        const POINTS_PER_LEVEL = 300;
+
+        // Carrega dados
+        let animes = [];
+        let achievements = {
+            points: 0,
+            unlockedBadges: [],
+            totalCompleted: 0
+        };
+
+        // ============================================================
+        //  SISTEMA DE FUNDO DINÂMICO
+        // ============================================================
+        const bgElement = document.getElementById('dynamic-bg');
+        let currentBgImage = '';
+
+        function setBackgroundImage(imageUrl) {
+            if (!imageUrl || imageUrl.trim() === '') {
+                bgElement.style.backgroundImage = 'url(\'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2069&auto=format&fit=crop\')';
+                currentBgImage = '';
+                localStorage.removeItem(BG_KEY);
+                return;
+            }
+
+            bgElement.style.backgroundImage = `url('${imageUrl}')`;
+            currentBgImage = imageUrl;
+            localStorage.setItem(BG_KEY, imageUrl);
+        }
+
+        function loadBackgroundFromStorage() {
+            const savedBg = localStorage.getItem(BG_KEY);
+            if (savedBg && savedBg.trim() !== '') {
+                setBackgroundImage(savedBg);
+            } else {
+                bgElement.style.backgroundImage = 'url(\'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2069&auto=format&fit=crop\')';
+            }
+        }
+
+        function resetBackground() {
+            bgElement.style.backgroundImage = 'url(\'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2069&auto=format&fit=crop\')';
+            localStorage.removeItem(BG_KEY);
+            currentBgImage = '';
+        }
+
+        // ============================================================
+        //  FUNÇÕES PRINCIPAIS
+        // ============================================================
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    animes = JSON.parse(saved);
+                    // Garante que todos os animes tenham os campos corretos
+                    animes = animes.map(a => {
+                        const defaultAnime = defaultAnimes.find(d => d.id === a.id) || {};
+                        return {
+                            ...defaultAnime,
+                            ...a,
+                            // Garante que watchedEp e totalEp sejam números
+                            watchedEp: parseInt(a.watchedEp) || 0,
+                            totalEp: a.totalEp ? parseInt(a.totalEp) : null
+                        };
+                    });
+                } catch (e) {
+                    animes = JSON.parse(JSON.stringify(defaultAnimes));
+                }
+            } else {
+                animes = JSON.parse(JSON.stringify(defaultAnimes));
+            }
+
+            const savedAchievements = localStorage.getItem(ACHIEVEMENT_KEY);
+            if (savedAchievements) {
+                try {
+                    achievements = JSON.parse(savedAchievements);
+                } catch (e) {
+                    achievements = { points: 0, unlockedBadges: [], totalCompleted: 0 };
+                }
+            } else {
+                achievements = { points: 0, unlockedBadges: [], totalCompleted: 0 };
+            }
+
+            recalculateAchievements();
+            saveData();
+            loadBackgroundFromStorage();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(animes));
+            localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(achievements));
+        }
+
+        function recalculateAchievements() {
+            const completed = animes.filter(a => a.status === 'completed').length;
+            achievements.totalCompleted = completed;
+            achievements.points = completed * POINTS_PER_COMPLETE;
+
+            BADGES.forEach(badge => {
+                if (completed >= badge.requirement && !achievements.unlockedBadges.includes(badge.id)) {
+                    achievements.unlockedBadges.push(badge.id);
+                    setTimeout(() => {
+                        showAchievementNotification(badge);
+                    }, 300);
+                }
+            });
+
+            achievements.unlockedBadges = achievements.unlockedBadges.filter(id => {
+                const badge = BADGES.find(b => b.id === id);
+                return badge && completed >= badge.requirement;
+            });
+        }
+
+        function showAchievementNotification(badge) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #ffd700, #f5576c);
+                color: #fff;
+                padding: 20px 30px;
+                border-radius: 16px;
+                font-weight: 700;
+                font-size: 1.1rem;
+                z-index: 9999;
+                box-shadow: 0 8px 40px rgba(255, 215, 0, 0.4);
+                animation: modalSlide 0.5s ease;
+                max-width: 350px;
+                border: 2px solid #ffd700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            `;
+            notification.innerHTML = `
+                <span style="font-size:2rem;">${badge.icon}</span>
+                <div>
+                    <div style="font-size:0.8rem;opacity:0.9;">🏆 TÍTULO DESBLOQUEADO!</div>
+                    <div>${badge.name}</div>
+                </div>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100px)';
+                notification.style.transition = 'all 0.5s ease';
+                setTimeout(() => notification.remove(), 500);
+            }, 4000);
+        }
+
+        // ============================================================
+        //  RENDERIZAÇÃO
+        // ============================================================
+        const grid = document.getElementById('anime-grid');
+        const filterBtns = document.querySelectorAll('#filter-container button');
+        let currentFilter = 'all';
+
+        const statusMap = {
+            completed: { label: '✅ Completado', class: 'completed' },
+            watching: { label: '▶️ Assistindo', class: 'watching' },
+            paused: { label: '⏸️ Pausado', class: 'paused' },
+            planning: { label: '⏳ Planejado', class: 'planning' },
+            airing: { label: '📺 Lançando', class: 'airing' },
+        };
+
+        function getProgress(anime) {
+            // CORREÇÃO: Verifica se totalEp existe e é maior que 0
+            if (!anime.totalEp || anime.totalEp === 0) {
+                return 0;
+            }
+            // Garante que watchedEp seja um número válido
+            const watched = Math.min(parseInt(anime.watchedEp) || 0, anime.totalEp);
+            return Math.min(100, Math.round((watched / anime.totalEp) * 100));
+        }
+
+        function renderRating(rating) {
+            if (!rating) return '<span style="color:#666;">Sem nota</span>';
+            const fullStars = Math.floor(rating / 2);
+            const halfStar = rating % 2 >= 0.5 ? 1 : 0;
+            const emptyStars = 5 - fullStars - halfStar;
+            return '⭐'.repeat(fullStars) + (halfStar ? '✨' : '') + '☆'.repeat(emptyStars) +
+                ` <span class="score">${rating.toFixed(1)}</span>`;
+        }
+
+        function renderAchievements() {
+            const completed = animes.filter(a => a.status === 'completed').length;
+            const points = completed * POINTS_PER_COMPLETE;
+            const level = Math.floor(points / POINTS_PER_LEVEL) + 1;
+            const prevLevelPoints = (level - 1) * POINTS_PER_LEVEL;
+            const progressInLevel = ((points - prevLevelPoints) / POINTS_PER_LEVEL) * 100;
+
+            document.getElementById('total-points').textContent = points;
+            document.getElementById('current-level').textContent = level;
+            document.getElementById('badge-count').textContent = achievements.unlockedBadges.length;
+            document.getElementById('level-progress-text').textContent = `${Math.min(100, Math.round(progressInLevel))}%`;
+            document.getElementById('level-bar-fill').style.width = `${Math.min(100, progressInLevel)}%`;
+
+            const container = document.getElementById('badges-container');
+            container.innerHTML = '';
+            BADGES.forEach(badge => {
+                const isUnlocked = achievements.unlockedBadges.includes(badge.id);
+                const badgeEl = document.createElement('span');
+                badgeEl.className = `badge ${isUnlocked ? 'unlocked' : ''}`;
+                badgeEl.textContent = `${badge.icon} ${badge.name}`;
+                badgeEl.title = isUnlocked ? '✅ Desbloqueado!' : `🎯 Complete ${badge.requirement} animes para desbloquear`;
+                container.appendChild(badgeEl);
+            });
+        }
+
+        function changeBackground(animeId) {
+            const anime = animes.find(a => a.id === animeId);
+            if (!anime) return;
+
+            if (anime.cover && anime.cover.trim() !== '') {
+                setBackgroundImage(anime.cover);
+            } else {
+                resetBackground();
+            }
+        }
+
+        function render() {
+            // Recalcula conquistas antes de renderizar
+            recalculateAchievements();
+            saveData();
+            renderAchievements();
+
+            const filtered = animes.filter(a => {
+                if (currentFilter === 'all') return true;
+                return a.status === currentFilter;
+            });
+
+            const total = animes.length;
+            const completed = animes.filter(a => a.status === 'completed').length;
+            const watching = animes.filter(a => a.status === 'watching').length;
+            const planning = animes.filter(a => a.status === 'planning' || a.status === 'airing').length;
+
+            document.getElementById('total-animes').textContent = total;
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('watching-count').textContent = watching;
+            document.getElementById('planning-count').textContent = planning;
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                grid.innerHTML =
+                    `<p style="grid-column:1/-1; text-align:center; color:#666; padding:40px;">Nenhum anime com esse filtro.</p>`;
+                return;
+            }
+
+            filtered.forEach((anime, index) => {
+                const card = document.createElement('div');
+                card.className = 'anime-card';
+                if (anime.status === 'completed') {
+                    card.classList.add('completed-card');
+                }
+                card.style.animationDelay = `${(index % 10) * 0.04}s`;
+
+                // CALCULA PROGRESSO CORRETAMENTE
+                const progress = getProgress(anime);
+                const statusInfo = statusMap[anime.status] || statusMap.planning;
+
+                let coverHtml = '';
+                if (anime.cover && anime.cover.trim() !== '') {
+                    coverHtml = `<img src="${anime.cover}" alt="${anime.title}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\\'fallback-icon\\'>🎬</span>'" />`;
+                } else {
+                    coverHtml = `<span class="fallback-icon">🎬</span>`;
+                }
+
+                let releaseHtml = '';
+                if (anime.release && anime.release.trim() !== '') {
+                    releaseHtml = `<div class="release-info"><span class="tag">📢</span> ${anime.release}</div>`;
+                }
+
+                let epDisplay = '';
+                if (anime.totalEp) {
+                    epDisplay = `${anime.watchedEp || 0}/${anime.totalEp} eps`;
+                } else if (anime.status === 'airing') {
+                    epDisplay = 'Lançando';
+                } else {
+                    epDisplay = 'TBD';
+                }
+
+                const trophyHtml = anime.status === 'completed' ?
+                    `<span class="trophy-icon trophy-pop">🏆</span>` :
+                    '';
+
+                const ratingHtml = renderRating(anime.rating);
+
+                card.innerHTML = `
+                    <div class="anime-cover" onclick="handleCardClick(${anime.id})">
+                        ${coverHtml}
+                        <span class="cover-edit-hint">📸 Clique para mudar o fundo</span>
+                        <span class="status-badge ${statusInfo.class}">${statusInfo.label}</span>
+                        <button class="edit-btn" onclick="event.stopPropagation(); openEditor(${anime.id})">✏️</button>
+                        ${trophyHtml}
+                    </div>
+                    <div class="anime-info" onclick="handleCardClick(${anime.id})">
+                        <div class="anime-title">
+                            ${anime.title}
+                            <span class="ep-count">${epDisplay}</span>
+                        </div>
+                        <div class="anime-rating">
+                            <span class="stars">${ratingHtml}</span>
+                        </div>
+                        ${anime.totalEp ? `<div class="anime-sub">${anime.totalEp} episódios no total</div>` : '<div class="anime-sub">Episódios não confirmados</div>'}
+                        <div class="progress-container">
+                            <div class="progress-header">
+                                <span>Progresso</span>
+                                <span>${progress}%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:${progress}%;"></div>
+                            </div>
+                        </div>
+                        ${releaseHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleCardClick(animeId) {
+            changeBackground(animeId);
+        }
+
+        // ============================================================
+        //  EDITOR (MODAL)
+        // ============================================================
+        const modalOverlay = document.getElementById('modal-overlay');
+        const editForm = document.getElementById('edit-form');
+        const modalTitle = document.getElementById('modal-title');
+        const deleteBtn = document.getElementById('btn-delete');
+        let editingId = null;
+        let isCreating = false;
+
+        function openEditor(id) {
+            isCreating = false;
+            editingId = id;
+            const anime = animes.find(a => a.id === id);
+            if (!anime) return;
+
+            modalTitle.textContent = '✏️ Editar Anime';
+            deleteBtn.style.display = 'block';
+
+            document.getElementById('edit-title').value = anime.title;
+            document.getElementById('edit-total-ep').value = anime.totalEp || '';
+            document.getElementById('edit-watched-ep').value = anime.watchedEp || 0;
+            document.getElementById('edit-status').value = anime.status;
+            document.getElementById('edit-rating').value = anime.rating || '';
+            document.getElementById('edit-cover').value = anime.cover || '';
+            document.getElementById('edit-release').value = anime.release || '';
+
+            modalOverlay.classList.add('active');
+        }
+
+        function openCreator() {
+            isCreating = true;
+            editingId = null;
+            modalTitle.textContent = '➕ Adicionar Novo Anime';
+            deleteBtn.style.display = 'none';
+
+            document.getElementById('edit-title').value = '';
+            document.getElementById('edit-total-ep').value = '';
+            document.getElementById('edit-watched-ep').value = 0;
+            document.getElementById('edit-status').value = 'planning';
+            document.getElementById('edit-rating').value = '';
+            document.getElementById('edit-cover').value = '';
+            document.getElementById('edit-release').value = '';
+
+            modalOverlay.classList.add('active');
+        }
+
+        function closeEditor() {
+            modalOverlay.classList.remove('active');
+            editingId = null;
+            isCreating = false;
+        }
+
+        document.getElementById('btn-add-anime').addEventListener('click', openCreator);
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('edit-title').value.trim() || 'Sem título';
+            const totalEp = parseInt(document.getElementById('edit-total-ep').value) || null;
+            let watchedEp = parseInt(document.getElementById('edit-watched-ep').value) || 0;
+            const status = document.getElementById('edit-status').value;
+            const rating = parseFloat(document.getElementById('edit-rating').value) || null;
+            const cover = document.getElementById('edit-cover').value.trim();
+            const release = document.getElementById('edit-release').value.trim() || null;
+
+            // CORREÇÃO: Se totalEp existe e watchedEp é maior, ajusta
+            if (totalEp && watchedEp > totalEp) {
+                watchedEp = totalEp;
+            }
+
+            if (isCreating) {
+                const newId = Math.max(...animes.map(a => a.id), 0) + 1;
+                const newAnime = { 
+                    id: newId, 
+                    title, 
+                    totalEp, 
+                    watchedEp, 
+                    status, 
+                    rating, 
+                    cover, 
+                    release 
+                };
+                animes.push(newAnime);
+            } else {
+                if (editingId === null) return;
+                const anime = animes.find(a => a.id === editingId);
+                if (!anime) return;
+
+                anime.title = title;
+                anime.totalEp = totalEp;
+                anime.watchedEp = watchedEp;
+                anime.status = status;
+                anime.rating = rating;
+                anime.cover = cover;
+                anime.release = release;
+            }
+
+            // SALVA E RENDERIZA NOVAMENTE
+            saveData();
+            render();
+            closeEditor();
+        });
+
+        document.getElementById('btn-cancel').addEventListener('click', closeEditor);
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeEditor();
+        });
+
+        deleteBtn.addEventListener('click', () => {
+            if (editingId === null) return;
+            if (confirm('Tem certeza que deseja excluir este anime?')) {
+                animes = animes.filter(a => a.id !== editingId);
+                saveData();
+                render();
+                closeEditor();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeEditor();
+        });
+
+        // ============================================================
+        //  FILTROS
+        // ============================================================
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        // ============================================================
+        //  BOTÃO RESETAR FUNDO
+        // ============================================================
+        document.getElementById('btn-reset-bg').addEventListener('click', resetBackground);
+
+        // ============================================================
+        //  INICIALIZA
+        // ============================================================
+        loadData();
+        render();
+
+        console.log('🏆 Anime Tracker - Versão com barra de progresso CORRIGIDA!');
+        console.log('📊 Total de animes:', animes.length);
+        console.log('✅ Completos:', animes.filter(a => a.status === 'completed').length);
+        console.log('💡 Clique em qualquer anime para mudar o fundo.');
+        console.log('💡 Para resetar os dados: localStorage.removeItem("animeTrackerData"); localStorage.removeItem("animeAchievements")');
+    </script>
+</body>
+</html>
